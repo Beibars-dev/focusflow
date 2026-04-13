@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FocusFlow — A Visual Pomodoro Life Dashboard. Work smarter. Live better. One focus at a time.">
+    <title>FocusFlow — Visual Pomodoro Life Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ==================== AUTH OVERLAY ==================== -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-logo">🎯</div>
+    <div class="auth-title" id="authTitle">Welcome to FocusFlow</div>
+    <div class="auth-subtitle" id="authSubtitle">Sign in to sync your progress</div>
+    <form class="auth-form" id="authForm">
+      <input class="auth-input" type="text" id="authUsername" placeholder="Username" required minlength="3" autocomplete="username">
+      <input class="auth-input hidden" type="email" id="authEmail" placeholder="Email" autocomplete="email">
+      <input class="auth-input" type="password" id="authPassword" placeholder="Password" required minlength="6" autocomplete="current-password">
+      <div class="auth-error" id="authError"></div>
+      <button class="auth-submit" type="submit" id="authSubmit">Sign In</button>
+    </form>
+    <div class="auth-switch" id="authSwitch">Don't have an account? <a id="authToggle">Create one</a></div>
+  </div>
+</div>
+
+<!-- ==================== XP BAR ==================== -->
+<div class="xp-bar-wrap">
+  <span class="xp-level" id="xpLevel">🎯 Focus Novice Lv. 1</span>
+  <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+  <span class="xp-text" id="xpText">0 / 100 XP</span>
+  <div class="user-menu" id="userMenu" style="display:none">
+    <div class="user-avatar" id="userAvatar">U</div>
+    <span class="user-name" id="userName"></span>
+    <button class="logout-btn" id="logoutBtn">Sign out</button>
+  </div>
+</div>
+
+<!-- ==================== APP LAYOUT ==================== -->
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <!-- Tasks -->
+    <div class="card">
+      <div class="card-title">📋 Tasks</div>
+      <div class="task-input-wrap">
+        <input type="text" class="task-input" id="taskInput" placeholder="Add a task + Enter">
+      </div>
+      <ul class="task-list" id="taskList"></ul>
+    </div>
+
+    <!-- Weather Widget -->
+    <div class="weather-widget" id="weatherWidget" style="display:none">
+      <div class="weather-icon" id="weatherIcon">🌤</div>
+      <div class="weather-info">
+        <div class="weather-temp" id="weatherTemp">--</div>
+        <div class="weather-desc" id="weatherDesc">Loading weather...</div>
+        <div class="weather-tip" id="weatherTip"></div>
+        <div class="weather-loc" id="weatherLoc"></div>
+      </div>
+    </div>
+
+    <!-- AI Coach -->
+    <div class="card coach-card">
+      <div class="card-title"><span class="coach-icon">🤖</span> AI Focus Coach</div>
+      <div class="coach-message" id="coachMessage"></div>
+      <button class="new-tip-btn" id="newTipBtn">✨ New tip</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Hero Header -->
+    <header class="hero-header">
+      <div class="hero-left">
+        <div class="hero-logo">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 2L20 12H26L21 18L23 28L16 23L9 28L11 18L6 12H12L16 2Z" fill="var(--purple)" opacity=".8"/><rect x="14" y="6" width="4" height="16" rx="2" fill="var(--amber)" opacity=".9"/></svg>
+        </div>
+        <div>
+          <div class="hero-title">FocusFlow</div>
+          <div class="hero-tagline">Work smarter. Live better. One focus at a time.</div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <span class="greeting" id="greeting"></span>
+        <span class="live-clock" id="liveClock">00:00:00</span>
+        <button class="focus-mode-btn" id="focusModeBtn">🎯 Focus Mode</button>
+      </div>
+    </header>
+
+    <!-- Timer -->
+    <section class="timer-section">
+      <div class="session-label" id="sessionLabel">Focus Session 1 of 4</div>
+      <div class="timer-active-task" id="timerActiveTask">No active task</div>
+      <div class="timer-svg-wrap">
+        <svg class="timer-svg" viewBox="0 0 220 220">
+          <circle class="timer-bg" cx="110" cy="110" r="100"/>
+          <circle class="timer-fg" id="timerFg" cx="110" cy="110" r="100" stroke-dasharray="628.32" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text" id="timerDisplay">25:00</div>
+      </div>
+      <div class="timer-controls">
+        <button class="timer-btn primary" id="btnStart">▶ Start</button>
+        <button class="timer-btn" id="btnPause">⏸ Pause</button>
+        <button class="timer-btn danger" id="btnReset">↺ Reset</button>
+        <button class="timer-btn" id="btnSkip">⏭ Skip</button>
+      </div>
+      <div class="session-progress" id="sessionProgress"></div>
+    </section>
+
+    <!-- Quote -->
+    <div class="quote-banner" id="quoteBanner"></div>
+
+    <!-- Stats -->
+    <section class="stats-grid">
+      <div class="card stat-card"><div class="stat-value" id="statSessions">0</div><div class="stat-label">Sessions Today</div></div>
+      <div class="card stat-card"><div class="stat-value teal" id="statStreak">0</div><div class="stat-label">Day Streak</div></div>
+      <div class="card stat-card"><div class="stat-value amber" id="statTasks">0</div><div class="stat-label">Tasks Done</div></div>
+      <div class="card stat-card"><div class="stat-value" id="statMinutes">0</div><div class="stat-label">Focus Min Today</div></div>
+    </section>
+
+    <!-- Heatmap -->
+    <section class="heatmap-section card">
+      <div class="card-title">🗓 Weekly Activity</div>
+      <div class="heatmap-grid" id="heatmapGrid"></div>
+      <div class="heatmap-labels"><span>7 weeks ago</span><span>Today</span></div>
+    </section>
+
+    <!-- Habits -->
+    <section class="habits-section card">
+      <div class="card-title">🔥 Daily Habits</div>
+      <div class="task-input-wrap" style="margin-bottom:8px">
+        <input type="text" class="task-input" id="habitInput" placeholder="Add a habit + Enter">
+      </div>
+      <div id="habitsList"></div>
+    </section>
+
+    <!-- Workout Tracker -->
+    <section class="workout-section card">
+      <div class="workout-header">
+        <div class="card-title" style="margin:0">🏋️ Workout Tracker</div>
+        <button class="workout-add-btn" id="workoutAddBtn">+ Log Exercise</button>
+      </div>
+      <div class="workout-form" id="workoutForm">
+        <select id="wfType">
+          <option value="💪">💪 Strength</option>
+          <option value="🏃">🏃 Cardio</option>
+          <option value="🧘">🧘 Flexibility</option>
+          <option value="🏊">🏊 Swimming</option>
+          <option value="🚴">🚴 Cycling</option>
+        </select>
+        <input class="wf-name" type="text" id="wfName" placeholder="Exercise name">
+        <input class="wf-num" type="number" id="wfSets" placeholder="Sets" min="1">
+        <input class="wf-num" type="number" id="wfReps" placeholder="Reps" min="1">
+        <input class="wf-num" type="number" id="wfWeight" placeholder="kg" min="0">
+        <button class="workout-save-btn" id="wfSave">Save</button>
+      </div>
+      <div class="workout-stats" id="workoutStats"></div>
+      <div class="workout-log" id="workoutLog"></div>
+      <div class="workout-chart-wrap"><canvas id="workoutChart"></canvas></div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how-it-works">
+      <div class="how-toggle" id="howToggle"><span class="arrow">▶</span> How it works</div>
+      <div class="how-content" id="howContent">
+        <div class="card how-step"><div class="icon">🎯</div><h4>1. Set Focus</h4><p>Pick a task and start a 25-minute Pomodoro session.</p></div>
+        <div class="card how-step"><div class="icon">⏱</div><h4>2. Deep Work</h4><p>Work with full concentration until the timer rings.</p></div>
+        <div class="card how-step"><div class="icon">☕</div><h4>3. Take Breaks</h4><p>Short breaks refresh you. Long break after 4 sessions.</p></div>
+        <div class="card how-step"><div class="icon">📊</div><h4>4. Track Growth</h4><p>Watch your streaks, habits, and XP grow daily.</p></div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <button class="reset-btn" id="resetBtn">Reset Demo Data</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ==================== AMBIENT SOUND PLAYER ==================== -->
+<div class="ambient-player" id="ambientPlayer">
+  <button class="ambient-toggle" id="ambientToggle">🎵</button>
+  <div class="ambient-body">
+    <div class="ambient-title">🎧 Focus Sounds</div>
+    <div class="ambient-channels" id="ambientChannels">
+      <div class="ambient-ch" data-sound="rain"><span class="ambient-ch-icon">🌧</span><span class="ambient-ch-name">Rain</span><input type="range" min="0" max="100" value="0"></div>
+      <div class="ambient-ch" data-sound="fire"><span class="ambient-ch-icon">🔥</span><span class="ambient-ch-name">Fire</span><input type="range" min="0" max="100" value="0"></div>
+      <div class="ambient-ch" data-sound="wind"><span class="ambient-ch-icon">🍃</span><span class="ambient-ch-name">Wind</span><input type="range" min="0" max="100" value="0"></div>
+      <div class="ambient-ch" data-sound="waves"><span class="ambient-ch-icon">🌊</span><span class="ambient-ch-name">Waves</span><input type="range" min="0" max="100" value="0"></div>
+      <div class="ambient-ch" data-sound="cafe"><span class="ambient-ch-icon">☕</span><span class="ambient-ch-name">Café</span><input type="range" min="0" max="100" value="0"></div>
+    </div>
+    <div class="ambient-viz" id="ambientViz"></div>
+  </div>
+</div>
+
+<!-- ==================== JAVASCRIPT (ES Modules) ==================== -->
+<script type="module" src="/js/app.js"></script>
+
+</body>
+</html>
